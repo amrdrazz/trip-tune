@@ -1,6 +1,8 @@
 // Rule-based trip planner. No AI: it picks places and a hotel from the database.
 // To use a real AI later, replace generatePlan() with a function that returns the same shape.
 
+const { areaOf } = require("./areas");
+
 const BUDGET_TIERS = {
   low: { label: "low", foodTransport: 25, activity: 5 },
   medium: { label: "medium", foodTransport: 50, activity: 10 },
@@ -56,12 +58,12 @@ function generatePlan({ city, days, budget, interests = [], personality }, { pla
   const pool = [...ranked];
   const itinerary = [];
   for (let d = 1; d <= days; d++) {
-    const chosen = pool.splice(0, perDay);
-    // put an evening-friendly place last when there is one
-    chosen.sort((a, b) => eveningScore(a) - eveningScore(b));
+    const chosen = pickDay(pool, perDay);
+    const ordered = orderDay(chosen, pool);
     itinerary.push({
       day: d,
-      slots: chosen.map((place, i) => ({ slot: SLOTS[Math.min(i, SLOTS.length - 1)], place: brief(place) })),
+      area: [...new Set(ordered.map(areaOf))].join(" + "),
+      slots: ordered.map((place, i) => ({ slot: SLOTS[Math.min(i, SLOTS.length - 1)], place: brief(place) })),
     });
   }
 
@@ -86,12 +88,59 @@ function generatePlan({ city, days, budget, interests = [], personality }, { pla
     itinerary,
     cost: {
       currency: "USD",
-      note: "Rough estimate only. Hotel uses the listed price range, food/transport and ticket costs are flat guesses per budget level.",
+      note: hotel
+        ? "Rough estimate only. Hotel uses the listed price range, food/transport and ticket costs are flat guesses per budget level."
+        : "Rough estimate only. No hotel is listed for this area, so the cost has no accommodation. Food/transport and ticket costs are flat guesses per budget level.",
       perDay: Math.round(total / days),
       breakdown: { hotel: hotelTotal, foodAndTransport: foodTransportTotal, activities: activitiesTotal },
       total,
     },
   };
+}
+
+const isMuseum = (p) => /museum/i.test(p.title) || (p.tags || []).some((t) => /museum/i.test(t));
+
+// Take the best remaining place, then fill the day with places from the same area first.
+function pickDay(pool, perDay) {
+  if (!pool.length) return [];
+  const first = pool.shift();
+  const chosen = [first];
+  const area = areaOf(first);
+  for (let i = 0; i < pool.length && chosen.length < perDay; ) {
+    if (areaOf(pool[i]) === area) chosen.push(...pool.splice(i, 1));
+    else i++;
+  }
+  // Still short: continue with the area of the next best place, so a day touches at most two areas.
+  if (chosen.length < perDay && pool.length) {
+    const next = pool.shift();
+    chosen.push(next);
+    const area2 = areaOf(next);
+    for (let i = 0; i < pool.length && chosen.length < perDay; ) {
+      if (areaOf(pool[i]) === area2) chosen.push(...pool.splice(i, 1));
+      else i++;
+    }
+  }
+  return chosen;
+}
+
+// Outdoor sites in the morning, museums in the afternoon, an evening-friendly non-museum last.
+// A museum is never the evening stop: if every stop is a museum, the extra one goes back to the pool.
+function orderDay(chosen, pool) {
+  const list = [...chosen];
+  if (list.length === 3) {
+    const candidates = list.filter((p) => !isMuseum(p));
+    if (!candidates.length) {
+      pool.unshift(list.pop());
+    } else {
+      const evening = candidates.sort((a, b) => eveningScore(b) - eveningScore(a))[0];
+      list.splice(list.indexOf(evening), 1);
+      list.sort((a, b) => Number(isMuseum(a)) - Number(isMuseum(b)));
+      list.push(evening);
+    }
+  } else {
+    list.sort((a, b) => Number(isMuseum(a)) - Number(isMuseum(b)));
+  }
+  return list;
 }
 
 function eveningScore(place) {

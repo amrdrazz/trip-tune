@@ -136,11 +136,30 @@ describe("plans", () => {
   });
   test("every supported city works for 1 and 4 days", async () => {
     const cities = (await request(app).get("/api/plans/cities")).body.cities;
-    expect(cities.length).toBe(8);
+    expect(cities.length).toBe(10);
+    expect(cities.includes("Fayoum") && cities.includes("Western Desert")).toBe(true);
     for (const city of cities) for (const days of [1, 4]) {
       const r = await request(app).post("/api/plans/generate").send({ city, days });
       expect(r.status).toBe(200);
       expect(r.body.plan.itinerary.flatMap((d) => d.slots).length).toBeGreaterThan(0);
+    }
+  });
+  test("hotel-less regions give a plan without a hotel and without accommodation cost", async () => {
+    const p = (await request(app).post("/api/plans/generate").send({ city: "Western Desert", days: 2 })).body.plan;
+    expect(p.hotel === null).toBe(true);
+    expect(p.cost.breakdown.hotel).toBe(0);
+  });
+  test("days are grouped by area and a museum is never the evening stop", async () => {
+    const { areaOf } = require("../src/services/areas");
+    const Place = require("../src/models/Place");
+    for (const city of ["Cairo", "Alexandria", "Luxor", "Hurghada"]) for (const days of [1, 2, 3, 4]) {
+      const p = (await request(app).post("/api/plans/generate").send({ city, days, interests: ["History"] })).body.plan;
+      for (const d of p.itinerary) {
+        const places = await Place.find({ title: { $in: d.slots.map((s) => s.place.title) } });
+        expect(new Set(places.map(areaOf)).size <= 2).toBe(true);
+        const last = d.slots[d.slots.length - 1];
+        if (d.slots.length === 3) expect(/museum/i.test(last.place.title)).toBe(false);
+      }
     }
   });
   test("validation", async () => {
