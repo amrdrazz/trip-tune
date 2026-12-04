@@ -2153,7 +2153,9 @@
   "value": "One of the best protected reefs in the world",
   "mapLink": "https://www.google.com/maps/search/?api=1&query=Ras+Mohammed+National+Park+Egypt",
   "video": "",
-  "images": [],
+  "images": [
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Ras_Mohammed_national_park_-_panoramio.jpg/1280px-Ras_Mohammed_national_park_-_panoramio.jpg"
+  ],
   "vibe": "analytical"
  },
  {
@@ -2515,7 +2517,10 @@
   "value": "Remote expedition with ancient rock art",
   "mapLink": "https://www.google.com/maps/search/?api=1&query=Gilf+Kebir+Egypt",
   "video": "",
-  "images": [],
+  "images": [
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/GilfKebirSouth.jpg/1280px-GilfKebirSouth.jpg",
+   "https://upload.wikimedia.org/wikipedia/commons/b/b0/GilfKebir1.jpg"
+  ],
   "vibe": "analytical"
  },
  {
@@ -2539,7 +2544,10 @@
   "value": "Prehistoric art that changes ideas about the Sahara",
   "mapLink": "https://www.google.com/maps/search/?api=1&query=Cave+of+Swimmers+Egypt",
   "video": "",
-  "images": [],
+  "images": [
+   "https://upload.wikimedia.org/wikipedia/commons/d/dc/WadiSuraSwimmers.jpg",
+   "https://upload.wikimedia.org/wikipedia/commons/9/98/WadiSuraHumans.jpg"
+  ],
   "vibe": "analytical"
  },
  {
