@@ -1,0 +1,174 @@
+process.env.NODE_ENV = "test";
+process.env.JWT_SECRET = "test-secret";
+process.env.MONGODB_URI = "mongodb://unused";
+
+const mongoose = require("mongoose");
+const request = require("supertest");
+const { MongoMemoryServer } = require("mongodb-memory-server");
+
+let mongod, app, User, email;
+const { describe, test, before, after } = require("node:test");
+const expect = require("./expect");
+const emailService = require("../src/services/email");
+let lastCode;
+emailService.sendVerificationCode = async (to, code) => { lastCode = code; };
+
+before(async () => {
+  mongod = await MongoMemoryServer.create(); await mongoose.connect(mongod.getUri(), { bufferCommands: false }); User = require("../src/models/User");
+  await require("../src/seed/seed")(); app = require("../src/app");
+});
+after(async () => { await mongoose.disconnect(); await mongod.stop(); });
+
+const creds = { email: "amr@example.com", username: "amr", password: "password123", personality: "creative" };
+let token;
+
+describe("basics", () => {
+  test("health + root", async () => {
+    expect((await request(app).get("/api/health")).body.status).toBe("ok");
+    expect((await request(app).get("/")).body.name).toBe("Trip Tune API");
+  });
+  test("404 json", async () => {
+    const r = await request(app).get("/api/nope");
+    expect(r.status).toBe(404);
+  });
+});
+
+describe("auth", () => {
+  test("validation errors", async () => {
+    const r = await request(app).post("/api/auth/register").send({ email: "bad", username: "a", password: "1" });
+    expect(r.status).toBe(400);
+    expect(r.body.details.length).toBeGreaterThan(2);
+  });
+  test("login before verify is blocked", async () => {
+    expect((await request(app).post("/api/auth/register").send(creds)).status).toBe(201);
+    const r = await request(app).post("/api/auth/login").send({ identifier: creds.email, password: creds.password });
+    expect(r.status).toBe(403);
+  });
+  test("wrong code then right code", async () => {
+    const bad = await request(app).post("/api/auth/verify").send({ email: creds.email, code: lastCode === "000000" ? "111111" : "000000" });
+    expect(bad.status).toBe(400);
+    const ok = await request(app).post("/api/auth/verify").send({ email: creds.email, code: lastCode });
+    expect(ok.status).toBe(200);
+    expect(ok.body.token).toBeTruthy();
+    expect(JSON.stringify(ok.body)).not.toMatch(/passwordHash|verification/);
+  });
+  test("duplicate email/username rejected after verify", async () => {
+    expect((await request(app).post("/api/auth/register").send(creds)).status).toBe(409);
+    expect((await request(app).post("/api/auth/register").send({ ...creds, email: "other@example.com" })).status).toBe(409);
+  });
+  test("login by email and by username", async () => {
+    const a = await request(app).post("/api/auth/login").send({ identifier: creds.email, password: creds.password });
+    expect(a.status).toBe(200);
+    token = a.body.token;
+    const b = await request(app).post("/api/auth/login").send({ identifier: "amr", password: creds.password });
+    expect(b.status).toBe(200);
+    expect((await request(app).post("/api/auth/login").send({ identifier: "amr", password: "wrongwrong" })).status).toBe(401);
+  });
+  test("me, update, and auth required", async () => {
+    expect((await request(app).get("/api/users/me")).status).toBe(401);
+    expect((await request(app).get("/api/users/me").set("Authorization", "Bearer junk")).status).toBe(401);
+    const me = await request(app).get("/api/users/me").set("Authorization", `Bearer ${token}`);
+    expect(me.body.user.username).toBe("amr");
+    const up = await request(app).patch("/api/users/me").set("Authorization", `Bearer ${token}`).send({ personality: "social" });
+    expect(up.body.user.personality).toBe("social");
+    expect((await request(app).patch("/api/users/me").set("Authorization", `Bearer ${token}`).send({ personality: "x" })).status).toBe(400);
+  });
+  test("unverified account can re-register", async () => {
+    await request(app).post("/api/auth/register").send({ ...creds, email: "x@example.com", username: "xuser" });
+    const again = await request(app).post("/api/auth/register").send({ ...creds, email: "x@example.com", username: "xuser2" });
+    expect(again.status).toBe(201);
+  });
+  test("code expires", async () => {
+    await request(app).post("/api/auth/register").send({ ...creds, email: "e@example.com", username: "euser" });
+    await User.updateOne({ email: "e@example.com" }, { "verification.expiresAt": new Date(Date.now() - 1000) });
+    const r = await request(app).post("/api/auth/verify").send({ email: "e@example.com", code: lastCode });
+    expect(r.status).toBe(400);
+  });
+});
+
+describe("places & hotels", () => {
+  test("list with paging and filters", async () => {
+    const all = await request(app).get("/api/places?limit=10");
+    expect(all.body.total).toBe(100);
+    expect(all.body.items).toHaveLength(10);
+    const luxor = await request(app).get("/api/places?city=luxor");
+    expect(luxor.body.items.every((p) => p.city === "Luxor")).toBe(true);
+    const vibe = await request(app).get("/api/places?vibe=creative&limit=100");
+    expect(vibe.body.total).toBe(25);
+    expect((await request(app).get("/api/places?vibe=nope")).status).toBe(400);
+    expect((await request(app).get("/api/places?search=pyramid")).body.total).toBeGreaterThan(0);
+  });
+  test("get one + bad id", async () => {
+    const first = (await request(app).get("/api/places?limit=1")).body.items[0];
+    expect((await request(app).get(`/api/places/${first._id}`)).body.place.title).toBe(first.title);
+    expect((await request(app).get("/api/places/123")).status).toBe(400);
+    expect((await request(app).get(`/api/places/${new mongoose.Types.ObjectId()}`)).status).toBe(404);
+    expect((await request(app).get("/api/places/cities")).body.cities.length).toBeGreaterThan(5);
+  });
+  test("hotels", async () => {
+    const all = await request(app).get("/api/hotels");
+    expect(all.body.total).toBe(10);
+    expect((await request(app).get("/api/hotels?city=Luxor")).body.total).toBe(2);
+    expect((await request(app).get("/api/hotels?maxPrice=100")).body.items.every((h) => h.priceMin <= 100)).toBe(true);
+    expect((await request(app).get(`/api/hotels/${all.body.items[0]._id}`)).status).toBe(200);
+  });
+  test("seed is idempotent", async () => {
+    const r = await require("../src/seed/seed")();
+    expect(r).toEqual({ places: 100, hotels: 10 });
+  });
+});
+
+describe("plans", () => {
+  test("generate without login", async () => {
+    const r = await request(app).post("/api/plans/generate").send({ city: "Luxor", days: 3, budget: "medium", interests: ["History", "Temple"] });
+    expect(r.status).toBe(200);
+    const p = r.body.plan;
+    expect(p.itinerary).toHaveLength(3);
+    expect(p.hotel.name).toBeTruthy();
+    expect(p.cost.total).toBeGreaterThan(0);
+    const ids = p.itinerary.flatMap((d) => d.slots.map((s) => s.place.title));
+    expect(new Set(ids).size).toBe(ids.length); // no repeated place
+  });
+  test("budget changes hotel and cost", async () => {
+    const low = (await request(app).post("/api/plans/generate").send({ city: "Cairo", days: 2, budget: "low" })).body.plan;
+    const high = (await request(app).post("/api/plans/generate").send({ city: "Cairo", days: 2, budget: "high" })).body.plan;
+    expect(high.cost.total).toBeGreaterThan(low.cost.total);
+  });
+  test("every supported city works for 1 and 4 days", async () => {
+    const cities = (await request(app).get("/api/plans/cities")).body.cities;
+    expect(cities.length).toBe(8);
+    for (const city of cities) for (const days of [1, 4]) {
+      const r = await request(app).post("/api/plans/generate").send({ city, days });
+      expect(r.status).toBe(200);
+      expect(r.body.plan.itinerary.flatMap((d) => d.slots).length).toBeGreaterThan(0);
+    }
+  });
+  test("validation", async () => {
+    expect((await request(app).post("/api/plans/generate").send({ city: "Luxor", days: 9 })).status).toBe(400);
+    expect((await request(app).post("/api/plans/generate").send({ city: "Paris", days: 2 })).status).toBe(400);
+  });
+  test("save, list, get, delete (owner only)", async () => {
+    expect((await request(app).post("/api/plans").send({ city: "Aswan", days: 2 })).status).toBe(401);
+    const h = { Authorization: `Bearer ${token}` };
+    const saved = await request(app).post("/api/plans").set(h).send({ city: "Aswan", days: 2, interests: ["History"] });
+    expect(saved.status).toBe(201);
+    const id = saved.body.plan._id;
+    expect((await request(app).get("/api/plans").set(h)).body.items).toHaveLength(1);
+    expect((await request(app).get(`/api/plans/${id}`).set(h)).body.plan.city).toBe("Aswan");
+    // another user cannot see it
+    await User.create({ email: "b@example.com", username: "bob", passwordHash: "x", verified: true });
+    const bob = require("../src/services/tokens").signToken(await User.findOne({ username: "bob" }));
+    expect((await request(app).get(`/api/plans/${id}`).set("Authorization", `Bearer ${bob}`)).status).toBe(404);
+    expect((await request(app).delete(`/api/plans/${id}`).set("Authorization", `Bearer ${bob}`)).status).toBe(404);
+    expect((await request(app).delete(`/api/plans/${id}`).set(h)).status).toBe(204);
+  });
+});
+
+describe("cleanup cron", () => {
+  test("needs cron header, deletes stale unverified", async () => {
+    await User.create({ email: "old@example.com", username: "old", passwordHash: "x", verified: false, createdAt: new Date(Date.now() - 2 * 3600e3) });
+    expect((await request(app).get("/api/cleanup-users")).status).toBe(401);
+    const r = await request(app).get("/api/cleanup-users").set("x-vercel-cron", "1");
+    expect(r.body.deleted).toBeGreaterThanOrEqual(1);
+  });
+});

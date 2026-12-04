@@ -1,0 +1,220 @@
+[
+ {
+  "name": "Marriott Mena House, Cairo",
+  "about": "Historic palace-style hotel right beside the Giza Pyramids, originally a royal hunting lodge, with gardens, pool and rooms or suites that look out onto the pyramids.",
+  "location": "Giza, Cairo, Egypt",
+  "city": "Cairo",
+  "facilities": [
+   "Pyramid views",
+   "pools",
+   "gardens",
+   "spa",
+   "restaurants",
+   "Wi-Fi"
+  ],
+  "priceMin": 150,
+  "priceMax": 350,
+  "priceText": "$150 - $350+ per night (approximate, varies with season)",
+  "rating": 4.6,
+  "images": [
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/3._Mena_House_C.jpg/1280px-3._Mena_House_C.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/View_from_the_Oberoi_-_Mena_House_Hotel%2C_Egypt.jpg/1280px-View_from_the_Oberoi_-_Mena_House_Hotel%2C_Egypt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/2._Mena_House_Hotel_1_C.jpg/1280px-2._Mena_House_Hotel_1_C.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Gezicht_op_de_piramides_van_Gizeh_met_op_de_voorgrond_hotel_%27Mena_House%27_Hotel_Mena_-_House_et_pyramides_%28titel_op_object%29%2C_RP-F-F00992-Q.jpg/1280px-Gezicht_op_de_piramides_van_Gizeh_met_op_de_voorgrond_hotel_%27Mena_House%27_Hotel_Mena_-_House_et_pyramides_%28titel_op_object%29%2C_RP-F-F00992-Q.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  ],
+  "mapLink": "https://www.google.com/maps/search/?api=1&query=Marriott+Mena+House+Giza"
+ },
+ {
+  "name": "Cairo Marriott Hotel & Omar Khayyam Casino",
+  "about": "Hotel in a former 19th-century palace on Zamalek island, with gardens, a Nile-side setting and an easy base for museums, cafes and downtown Cairo.",
+  "location": "Zamalek, Cairo, Egypt",
+  "city": "Cairo",
+  "facilities": [
+   "Gardens",
+   "pools",
+   "restaurants",
+   "fitness center",
+   "Wi-Fi",
+   "Nile area"
+  ],
+  "priceMin": 90,
+  "priceMax": 200,
+  "priceText": "$90 - $200+ per night (approximate, varies with season)",
+  "rating": 4.4,
+  "images": [
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Cairo_Marriott_Hotel_-_Zamalek-4508868160.jpg/1280px-Cairo_Marriott_Hotel_-_Zamalek-4508868160.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Cairo_Marriott_Hotel_-_Zamalek-4508866096.jpg/1280px-Cairo_Marriott_Hotel_-_Zamalek-4508866096.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Cairo_Marriott_Hotel_-_Zamalek-4508884060.jpg/1280px-Cairo_Marriott_Hotel_-_Zamalek-4508884060.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/2010_night_Cairo_4508883196.jpg/1280px-2010_night_Cairo_4508883196.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  ],
+  "mapLink": "https://www.google.com/maps/search/?api=1&query=Cairo+Marriott+Hotel+Zamalek"
+ },
+ {
+  "name": "Sofitel Winter Palace Luxor",
+  "about": "Historic 1886 Victorian-style hotel on the Nile corniche in Luxor, close to Luxor Temple, with large gardens, a pool and classic rooms.",
+  "location": "Luxor, Egypt",
+  "city": "Luxor",
+  "facilities": [
+   "Nile views",
+   "garden",
+   "pool",
+   "restaurants",
+   "historic building"
+  ],
+  "priceMin": 130,
+  "priceMax": 300,
+  "priceText": "$130 - $300+ per night (approximate, varies with season)",
+  "rating": 4.6,
+  "images": [
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Luxor_Winter_Palace_R01.jpg/1280px-Luxor_Winter_Palace_R01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Winter_Palace_Luxor_front.jpg/1280px-Winter_Palace_Luxor_front.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Luxor_Winter_Palace-16298051911.jpg/1280px-Luxor_Winter_Palace-16298051911.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Winter_Palace_Hotel_in_Luxor-2952488637.jpg/1280px-Winter_Palace_Hotel_in_Luxor-2952488637.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  ],
+  "mapLink": "https://www.google.com/maps/search/?api=1&query=Sofitel+Winter+Palace+Luxor"
+ },
+ {
+  "name": "Sofitel Legend Old Cataract Aswan",
+  "about": "Historic hotel opened in 1899 on a granite outcrop over the Nile, with views of Elephantine Island and the feluccas, and a long list of famous guests.",
+  "location": "Aswan, Egypt",
+  "city": "Aswan",
+  "facilities": [
+   "Nile views",
+   "historic architecture",
+   "fine dining",
+   "spa",
+   "pool"
+  ],
+  "priceMin": 220,
+  "priceMax": 380,
+  "priceText": "$220 - $380+ per night (approximate, varies with season)",
+  "rating": 4.6,
+  "images": [
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Aswan_Old_Cataract_Hotel_R01.jpg/1280px-Aswan_Old_Cataract_Hotel_R01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Aswan_Nile_R02.jpg/1280px-Aswan_Nile_R02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/The_Old_Cataract_Hotel%2C_Aswan%2C_AG%2C_EGY_%2848025461767%29.jpg/1280px-The_Old_Cataract_Hotel%2C_Aswan%2C_AG%2C_EGY_%2848025461767%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Old_Cataract_Hotel_Aswan_%D9%81%D9%86%D8%AF%D9%82_%D9%83%D8%AA%D8%B1%D8%A7%D9%83%D8%AA.jpg/1280px-Old_Cataract_Hotel_Aswan_%D9%81%D9%86%D8%AF%D9%82_%D9%83%D8%AA%D8%B1%D8%A7%D9%83%D8%AA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  ],
+  "mapLink": "https://www.google.com/maps/search/?api=1&query=Sofitel+Legend+Old+Cataract+Aswan"
+ },
+ {
+  "name": "Steigenberger Cecil Hotel Alexandria",
+  "about": "Historic hotel on Saad Zaghloul Square, overlooking the Eastern Harbour, in the center of Alexandria and close to the Corniche.",
+  "location": "Alexandria, Egypt",
+  "city": "Alexandria",
+  "facilities": [
+   "Sea views",
+   "historic style",
+   "restaurants",
+   "bar",
+   "Wi-Fi"
+  ],
+  "priceMin": 80,
+  "priceMax": 200,
+  "priceText": "$80 - $200+ per night (approximate, varies with season)",
+  "rating": 4.3,
+  "images": [
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Cecil_Hotel_-_Alexandria_-_entrance.jpg/1280px-Cecil_Hotel_-_Alexandria_-_entrance.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Cecil_Hotel_-_Alexandria_01.jpg/1280px-Cecil_Hotel_-_Alexandria_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Cecil_Hotel_-_Alexandria_02.jpg/1280px-Cecil_Hotel_-_Alexandria_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Cecil_Hotel_-_Alexandria_03.jpg/1280px-Cecil_Hotel_-_Alexandria_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  ],
+  "mapLink": "https://www.google.com/maps/search/?api=1&query=Steigenberger+Cecil+Hotel+Alexandria"
+ },
+ {
+  "name": "Steigenberger Aqua Magic Hurghada",
+  "about": "Family-friendly beach resort in Hurghada, known for its water park slides, pools, beach access and several restaurants.",
+  "location": "Hurghada, Red Sea, Egypt",
+  "city": "Hurghada",
+  "facilities": [
+   "Private beach",
+   "water park",
+   "pools",
+   "restaurants",
+   "kids activities"
+  ],
+  "priceMin": 70,
+  "priceMax": 160,
+  "priceText": "$70 - $160+ per night (approximate, varies with season)",
+  "rating": 4.4,
+  "images": [],
+  "mapLink": "https://www.google.com/maps/search/?api=1&query=Steigenberger+Aqua+Magic+Hurghada"
+ },
+ {
+  "name": "Four Seasons Resort Sharm El Sheikh",
+  "about": "Luxury beachfront resort on the Red Sea in Sharm El Sheikh, with private beach, pools, spa and diving access to a house reef.",
+  "location": "Sharm El Sheikh, South Sinai, Egypt",
+  "city": "Sharm El Sheikh",
+  "facilities": [
+   "Private beach",
+   "pools",
+   "spa",
+   "restaurants",
+   "diving",
+   "Wi-Fi"
+  ],
+  "priceMin": 300,
+  "priceMax": 600,
+  "priceText": "$300 - $600+ per night (approximate, varies with season)",
+  "rating": 4.7,
+  "images": [],
+  "mapLink": "https://www.google.com/maps/search/?api=1&query=Four+Seasons+Resort+Sharm+El+Sheikh"
+ },
+ {
+  "name": "Hilton Dahab Resort",
+  "about": "Beachfront resort in Dahab on the Gulf of Aqaba, near the Lagoon, with pools, a private beach and views toward Saudi Arabia.",
+  "location": "Dahab, South Sinai, Egypt",
+  "city": "Dahab",
+  "facilities": [
+   "Beachfront",
+   "pools",
+   "restaurants",
+   "diving center",
+   "Wi-Fi"
+  ],
+  "priceMin": 70,
+  "priceMax": 160,
+  "priceText": "$70 - $160+ per night (approximate, varies with season)",
+  "rating": 4.4,
+  "images": [],
+  "mapLink": "https://www.google.com/maps/search/?api=1&query=Hilton+Dahab+Resort"
+ },
+ {
+  "name": "Adrere Amellal Siwa",
+  "about": "Eco-lodge built from salt-rock (kershef) and local materials on the edge of Siwa's salt lake, without electricity, with candlelight and organic local food.",
+  "location": "Siwa Oasis, Matrouh, Egypt",
+  "city": "Siwa",
+  "facilities": [
+   "Eco-lodge",
+   "salt lake",
+   "pool",
+   "local food",
+   "quiet setting"
+  ],
+  "priceMin": 300,
+  "priceMax": 600,
+  "priceText": "$300 - $600+ per night (approximate, varies with season)",
+  "rating": 4.7,
+  "images": [],
+  "mapLink": "https://www.google.com/maps/search/?api=1&query=Adrere+Amellal+Siwa"
+ },
+ {
+  "name": "Mövenpick MS Royal Lily Nile Cruise",
+  "about": "Nile cruise ship that sails between Luxor and Aswan with stops at Edfu and Kom Ombo temples, with rooms, a pool deck and meals on board.",
+  "location": "Nile Cruise, Luxor to Aswan, Egypt",
+  "city": "Luxor",
+  "facilities": [
+   "Nile views",
+   "pool deck",
+   "restaurant",
+   "excursions",
+   "Wi-Fi"
+  ],
+  "priceMin": 100,
+  "priceMax": 250,
+  "priceText": "$100 - $250+ per night (approximate, varies with season and package)",
+  "rating": 4.5,
+  "images": [],
+  "mapLink": "https://www.google.com/maps/search/?api=1&query=Movenpick+MS+Royal+Lily+Nile+cruise"
+ }
+]
