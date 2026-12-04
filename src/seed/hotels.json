@@ -137,7 +137,10 @@
   "priceMax": 160,
   "priceText": "$70 - $160+ per night (approximate, varies with season)",
   "rating": 4.4,
-  "images": [],
+  "images": [
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Hurghada_TTC_Sunny_Beach_Resort_R01.jpg/1280px-Hurghada_TTC_Sunny_Beach_Resort_R01.jpg",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Hurghada_TTC_Sunny_Beach_Resort_R02.jpg/1280px-Hurghada_TTC_Sunny_Beach_Resort_R02.jpg"
+  ],
   "mapLink": "https://www.google.com/maps/search/?api=1&query=Steigenberger+Aqua+Magic+Hurghada"
  },
  {
@@ -157,7 +160,10 @@
   "priceMax": 600,
   "priceText": "$300 - $600+ per night (approximate, varies with season)",
   "rating": 4.7,
-  "images": [],
+  "images": [
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Gold_Beach_at_Ras_Um_Sid_Bay.jpg/1280px-Gold_Beach_at_Ras_Um_Sid_Bay.jpg",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Meli%C3%A1_Sina%C3%AD_Hotel_Sharm_el-Sheikh_2008_01.jpg/1280px-Meli%C3%A1_Sina%C3%AD_Hotel_Sharm_el-Sheikh_2008_01.jpg"
+  ],
   "mapLink": "https://www.google.com/maps/search/?api=1&query=Four+Seasons+Resort+Sharm+El+Sheikh"
  },
  {
@@ -176,7 +182,9 @@
   "priceMax": 160,
   "priceText": "$70 - $160+ per night (approximate, varies with season)",
   "rating": 4.4,
-  "images": [],
+  "images": [
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Hilton_Hotel%2C_Dahab_-_panoramio.jpg/1280px-Hilton_Hotel%2C_Dahab_-_panoramio.jpg"
+  ],
   "mapLink": "https://www.google.com/maps/search/?api=1&query=Hilton+Dahab+Resort"
  },
  {
@@ -195,7 +203,10 @@
   "priceMax": 600,
   "priceText": "$300 - $600+ per night (approximate, varies with season)",
   "rating": 4.7,
-  "images": [],
+  "images": [
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Siwa_Oasis-Egypt_11.jpg/1280px-Siwa_Oasis-Egypt_11.jpg",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Siwa_Oasis-Egypt_14.jpg/1280px-Siwa_Oasis-Egypt_14.jpg"
+  ],
   "mapLink": "https://www.google.com/maps/search/?api=1&query=Adrere+Amellal+Siwa"
  },
  {
@@ -214,7 +225,10 @@
   "priceMax": 250,
   "priceText": "$100 - $250+ per night (approximate, varies with season and package)",
   "rating": 4.5,
-  "images": [],
+  "images": [
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Esmeralda_Nile_cruise_ship_R01.jpg/1280px-Esmeralda_Nile_cruise_ship_R01.jpg",
+   "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Medea_Nile_cruise_ship_R01.jpg/1280px-Medea_Nile_cruise_ship_R01.jpg"
+  ],
   "mapLink": "https://www.google.com/maps/search/?api=1&query=Movenpick+MS+Royal+Lily+Nile+cruise"
  }
 ]
