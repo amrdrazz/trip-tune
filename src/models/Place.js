@@ -3,6 +3,11 @@ const mongoose = require("mongoose");
 const placeSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, unique: true },
+    // Arabic copy entered from the admin dashboard. Empty for the seeded rows,
+    // which get their Arabic text from the frontend i18n content file instead.
+    titleAr: String,
+    aboutAr: String,
+    locationAr: String,
     about: String,
     location: String,
     city: { type: String, index: true },
@@ -13,6 +18,7 @@ const placeSchema = new mongoose.Schema(
     facilities: String,
     rating: Number,
     tags: [String],
+    tagsAr: [String],
     tips: String,
     warnings: String,
     value: String,

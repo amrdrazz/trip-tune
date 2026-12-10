@@ -1,6 +1,6 @@
 const { Router } = require("express");
 const validate = require("../middleware/validate");
-const { requireAuth } = require("../middleware/auth");
+const { requireAuth, requireAdmin } = require("../middleware/auth");
 const { authLimiter } = require("../middleware/rateLimit");
 const s = require("./schemas");
 const auth = require("../controllers/auth.controller");
@@ -9,6 +9,7 @@ const places = require("../controllers/places.controller");
 const hotels = require("../controllers/hotels.controller");
 const plans = require("../controllers/plans.controller");
 const maintenance = require("../controllers/maintenance.controller");
+const admin = require("../controllers/admin.controller");
 
 const r = Router();
 
@@ -41,5 +42,15 @@ r.get("/plans/:id", requireAuth, plans.getOne);
 r.delete("/plans/:id", requireAuth, plans.remove);
 
 r.get("/cleanup-users", maintenance.cleanupUsers);
+
+// Admin dashboard: statistics and managing places and hotels. Read-only for everyone else.
+const adminOnly = [requireAuth, requireAdmin];
+r.get("/admin/stats", adminOnly, admin.stats);
+r.post("/admin/places", adminOnly, validate(s.adminPlaceCreate), admin.createPlace);
+r.patch("/admin/places/:id", adminOnly, validate(s.adminPlaceUpdate), admin.updatePlace);
+r.delete("/admin/places/:id", adminOnly, admin.deletePlace);
+r.post("/admin/hotels", adminOnly, validate(s.adminHotelCreate), admin.createHotel);
+r.patch("/admin/hotels/:id", adminOnly, validate(s.adminHotelUpdate), admin.updateHotel);
+r.delete("/admin/hotels/:id", adminOnly, admin.deleteHotel);
 
 module.exports = r;

@@ -36,3 +36,42 @@ exports.plan = z.object({
   hotelId: z.string().trim().min(1).nullable().optional(),
   itinerary: z.array(daySelection).min(1).max(4).optional(),
 }).refine((v) => !v.itinerary || v.itinerary.length === v.days, "Itinerary days must match days");
+
+// Admin dashboard: bilingual copy for the records the site shows.
+const arText = (max) => z.string().trim().max(max).optional();
+const imageUrl = z.union([z.string().trim().url().max(500), z.literal("")]).optional();
+const tagList = z.array(z.string().trim().min(1).max(40)).max(12).optional();
+
+const adminPlaceBase = {
+  title: z.string().trim().min(2).max(120),
+  titleAr: arText(120),
+  about: arText(2000),
+  aboutAr: arText(2000),
+  location: arText(200),
+  locationAr: arText(200),
+  city: z.string().trim().min(1).max(60),
+  vibe: z.enum(PERSONALITIES).optional(),
+  rating: z.coerce.number().min(0).max(5).optional(),
+  tags: tagList,
+  tagsAr: tagList,
+  image: imageUrl,
+};
+exports.adminPlaceCreate = z.object(adminPlaceBase);
+exports.adminPlaceUpdate = z.object({ ...adminPlaceBase, title: adminPlaceBase.title.optional(), city: adminPlaceBase.city.optional() });
+
+const adminHotelBase = {
+  name: z.string().trim().min(2).max(160),
+  nameAr: arText(160),
+  about: arText(2000),
+  aboutAr: arText(2000),
+  location: arText(200),
+  locationAr: arText(200),
+  city: z.string().trim().min(1).max(60),
+  rating: z.coerce.number().min(0).max(5).optional(),
+  priceText: arText(80),
+  priceMin: z.coerce.number().min(0).max(100000).optional(),
+  priceMax: z.coerce.number().min(0).max(100000).optional(),
+  image: imageUrl,
+};
+exports.adminHotelCreate = z.object(adminHotelBase);
+exports.adminHotelUpdate = z.object({ ...adminHotelBase, name: adminHotelBase.name.optional(), city: adminHotelBase.city.optional() });

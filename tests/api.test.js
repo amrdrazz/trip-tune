@@ -303,3 +303,69 @@ describe("password reset", () => {
     expect((await request(app).post("/api/auth/reset-password").send({ token: "short", password: "password123" })).status).toBe(400);
   });
 });
+
+describe("admin", () => {
+  const adminCreds = { email: "admin@example.com", username: "adminuser", password: "password123" };
+  let adminToken;
+  let placeId;
+
+  test("guests and normal users are refused", async () => {
+    expect((await request(app).get("/api/admin/stats")).status).toBe(401);
+    const r = await request(app).get("/api/admin/stats").set("Authorization", `Bearer ${token}`);
+    expect(r.status).toBe(403);
+    expect((await request(app).post("/api/admin/places").set("Authorization", `Bearer ${token}`).send({ title: "Nope", city: "Cairo" })).status).toBe(403);
+  });
+
+  test("an admin sees the site stats", async () => {
+    expect((await request(app).post("/api/auth/register").send(adminCreds)).status).toBe(201);
+    expect((await request(app).post("/api/auth/verify").send({ email: adminCreds.email, code: lastCode })).status).toBe(200);
+    const login = await request(app).post("/api/auth/login").send({ identifier: adminCreds.email, password: adminCreds.password });
+    adminToken = login.body.token;
+    expect(login.body.user.role).toBe("user");
+    await User.updateOne({ email: adminCreds.email }, { role: "admin" });
+    const me = await request(app).get("/api/users/me").set("Authorization", `Bearer ${adminToken}`);
+    expect(me.body.user.role).toBe("admin");
+    const r = await request(app).get("/api/admin/stats").set("Authorization", `Bearer ${adminToken}`);
+    expect(r.status).toBe(200);
+    expect(r.body.stats.places).toBeGreaterThan(50);
+    expect(r.body.stats.hotels).toBeGreaterThan(5);
+    expect(r.body.stats.users).toBeGreaterThan(1);
+    expect(r.body.newestUsers.length).toBeGreaterThan(0);
+  });
+
+  test("add a place with Arabic copy, see it publicly, edit and delete it", async () => {
+    const created = await request(app)
+      .post("/api/admin/places")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ title: "QA Test Temple", titleAr: "معبد الاختبار", about: "A test place", aboutAr: "مكان للاختبار", city: "Luxor", rating: 4.5, tags: ["Temple"], image: "https://example.com/a.jpg" });
+    expect(created.status).toBe(201);
+    placeId = created.body.place._id;
+    const pub = await request(app).get(`/api/places/${placeId}`);
+    expect(pub.status).toBe(200);
+    expect(pub.body.place.titleAr).toBe("معبد الاختبار");
+    expect(pub.body.place.images[0]).toBe("https://example.com/a.jpg");
+    expect((await request(app).get("/api/places").query({ search: "QA Test Temple" })).body.total).toBe(1);
+    expect((await request(app).post("/api/admin/places").set("Authorization", `Bearer ${adminToken}`).send({ title: "QA Test Temple", city: "Luxor" })).status).toBe(409);
+    const upd = await request(app).patch(`/api/admin/places/${placeId}`).set("Authorization", `Bearer ${adminToken}`).send({ aboutAr: "نص محدث", rating: 5 });
+    expect(upd.status).toBe(200);
+    expect(upd.body.place.aboutAr).toBe("نص محدث");
+    expect(upd.body.place.rating).toBe(5);
+    expect((await request(app).delete(`/api/admin/places/${placeId}`).set("Authorization", `Bearer ${adminToken}`)).status).toBe(200);
+    expect((await request(app).get(`/api/places/${placeId}`)).status).toBe(404);
+  });
+
+  test("hotels: validation, add, edit, delete", async () => {
+    expect((await request(app).post("/api/admin/hotels").set("Authorization", `Bearer ${adminToken}`).send({ name: "x" })).status).toBe(400);
+    const created = await request(app)
+      .post("/api/admin/hotels")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ name: "QA Test Hotel", nameAr: "فندق الاختبار", aboutAr: "وصف الفندق", city: "Cairo", rating: 4.2, priceText: "$100 - $200" });
+    expect(created.status).toBe(201);
+    const id = created.body.hotel._id;
+    expect((await request(app).get(`/api/hotels/${id}`)).body.hotel.nameAr).toBe("فندق الاختبار");
+    const upd = await request(app).patch(`/api/admin/hotels/${id}`).set("Authorization", `Bearer ${adminToken}`).send({ rating: 4.8 });
+    expect(upd.body.hotel.rating).toBe(4.8);
+    expect((await request(app).delete(`/api/admin/hotels/${id}`).set("Authorization", `Bearer ${adminToken}`)).status).toBe(200);
+    expect((await request(app).delete(`/api/admin/hotels/${id}`).set("Authorization", `Bearer ${adminToken}`)).status).toBe(404);
+  });
+});
