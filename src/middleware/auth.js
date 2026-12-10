@@ -19,4 +19,10 @@ async function load(req) {
 
 const requireAuth = (req, res, next) => load(req).then(() => next(), next);
 
-module.exports = { requireAuth };
+// Runs after requireAuth, so req.user is already the verified account.
+const requireAdmin = (req, res, next) => {
+  if (req.user?.role !== "admin") return next(new AppError(403, "Admin access only"));
+  next();
+};
+
+module.exports = { requireAuth, requireAdmin };

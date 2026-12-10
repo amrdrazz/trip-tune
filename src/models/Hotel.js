@@ -3,6 +3,11 @@ const mongoose = require("mongoose");
 const hotelSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, unique: true },
+    // Arabic copy entered from the admin dashboard; seeded rows keep using the
+    // frontend i18n content file.
+    nameAr: String,
+    aboutAr: String,
+    locationAr: String,
     about: String,
     location: String,
     city: { type: String, index: true },
