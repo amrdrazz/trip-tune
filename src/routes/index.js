@@ -32,6 +32,8 @@ r.get("/hotels/:id", hotels.getOne);
 r.get("/plans/cities", plans.cities);
 r.post("/plans/generate", validate(s.plan), plans.generate);
 r.post("/plans", requireAuth, validate(s.plan), plans.create);
+r.post("/plans/preview", validate(s.plan), plans.preview);
+r.patch("/plans/:id", requireAuth, validate(s.plan), plans.update);
 r.get("/plans", requireAuth, plans.list);
 r.get("/plans/:id", requireAuth, plans.getOne);
 r.delete("/plans/:id", requireAuth, plans.remove);

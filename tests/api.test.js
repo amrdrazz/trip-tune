@@ -208,6 +208,42 @@ describe("plans", () => {
     expect((await request(app).delete(`/api/plans/${id}`).set("Authorization", `Bearer ${bob}`)).status).toBe(404);
     expect((await request(app).delete(`/api/plans/${id}`).set(h)).status).toBe(204);
   });
+  test("an edited itinerary can be previewed, saved and updated", async () => {
+    const h = { Authorization: `Bearer ${token}` };
+    const Place = require("../src/models/Place");
+    const generated = (await request(app).post("/api/plans/generate").send({ city: "Luxor", days: 1, seed: 7 })).body.plan;
+    const all = await Place.find({ city: "Luxor" });
+    const day = generated.itinerary[0];
+    const chosen = day.slots.map((s) => ({ slot: s.slot, placeId: String(all.find((p) => p.title === s.place.title)._id) }));
+    const used = new Set(day.slots.map((s) => s.place.title));
+    const spare = all.find((p) => !used.has(p.title));
+    chosen[0] = { slot: "morning", placeId: String(spare._id) };
+    const payload = { city: "Luxor", days: 1, budget: "medium", hotelId: String(generated.hotel.id), itinerary: [{ slots: chosen }] };
+
+    const preview = await request(app).post("/api/plans/preview").send(payload);
+    expect(preview.status).toBe(200);
+    expect(preview.body.plan.itinerary[0].slots[0].place.title).toBe(spare.title);
+
+    const shorter = { ...payload, itinerary: [{ slots: chosen.slice(0, 1) }] };
+    const cheap = (await request(app).post("/api/plans/preview").send(shorter)).body.plan;
+    expect(cheap.cost.total < preview.body.plan.cost.total).toBe(true);
+
+    const saved = await request(app).post("/api/plans").set(h).send(payload);
+    expect(saved.status).toBe(201);
+    expect(saved.body.plan.itinerary[0].slots[0].place.title).toBe(spare.title);
+    const id = saved.body.plan._id;
+
+    const patched = await request(app).patch(`/api/plans/${id}`).set(h).send(shorter);
+    expect(patched.status).toBe(200);
+    expect(patched.body.plan.itinerary[0].slots).toHaveLength(1);
+    expect((await request(app).get(`/api/plans/${id}`).set(h)).body.plan.itinerary[0].slots).toHaveLength(1);
+
+    const bob = require("../src/services/tokens").signToken(await User.findOne({ username: "bob" }));
+    expect((await request(app).patch(`/api/plans/${id}`).set("Authorization", `Bearer ${bob}`).send(shorter)).status).toBe(404);
+    const bad = { ...payload, itinerary: [{ slots: [{ slot: "morning", placeId: "659000000000000000000000" }] }] };
+    expect((await request(app).post("/api/plans/preview").send(bad)).status).toBe(400);
+    await request(app).delete(`/api/plans/${id}`).set(h);
+  });
 });
 
 describe("cleanup cron", () => {
