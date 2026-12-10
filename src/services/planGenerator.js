@@ -148,31 +148,32 @@ function pickDay(pool, perDay) {
   const evening = perDay >= 3 ? takeEvening(pool) : null;
   const first = pool.shift();
   const chosen = evening ? [evening, first] : [first];
-  const area = areaOf(first);
+  const areas = new Set(chosen.map(areaOf));
   for (let i = 0; i < pool.length && chosen.length < perDay; ) {
-    if (areaOf(pool[i]) === area) chosen.push(...pool.splice(i, 1));
+    if (areas.has(areaOf(pool[i]))) chosen.push(...pool.splice(i, 1));
     else i++;
   }
   // Still short: continue with the area of the next best place, so a day touches at most two areas.
-  if (chosen.length < perDay && pool.length) {
+  if (chosen.length < perDay && pool.length && areas.size < 2) {
     const next = pool.shift();
     chosen.push(next);
-    const area2 = areaOf(next);
+    areas.add(areaOf(next));
     for (let i = 0; i < pool.length && chosen.length < perDay; ) {
-      if (areaOf(pool[i]) === area2) chosen.push(...pool.splice(i, 1));
+      if (areas.has(areaOf(pool[i]))) chosen.push(...pool.splice(i, 1));
       else i++;
     }
   }
   return chosen;
 }
 
-// The best evening-friendly place left, preferring the area of the best remaining place.
+// The best place left for an evening, preferring one that really suits the night and the area of the best
+// remaining place. A neutral non-museum is acceptable; a museum or a morning-only site never is.
 function takeEvening(pool) {
   const anchorArea = pool.length ? areaOf(pool[0]) : null;
   let best = -1;
-  let bestScore = 0;
+  let bestScore = -Infinity;
   for (let i = 0; i < pool.length; i++) {
-    if (!eveningFriendly(pool[i])) continue;
+    if (!eveningOk(pool[i])) continue;
     const score = eveningScore(pool[i]) + (areaOf(pool[i]) === anchorArea ? 1 : 0);
     if (score > bestScore) { bestScore = score; best = i; }
   }
@@ -185,7 +186,7 @@ function takeEvening(pool) {
 function orderDay(chosen, pool) {
   const list = [...chosen];
   if (list.length === 3) {
-    const candidates = list.filter(eveningFriendly);
+    const candidates = list.filter(eveningOk);
     if (!candidates.length) {
       pool.unshift(list.pop());
     } else {
@@ -210,6 +211,13 @@ function eveningScore(place) {
   return score;
 }
 
-const eveningFriendly = (place) => !isMuseum(place) && eveningScore(place) > 0;
+// A site that only works early (tombs, temples before the heat, desert hikes) is never an evening stop.
+const morningOnly = (place) => {
+  const best = lower(place.bestTime || "");
+  return MORNING_ONLY.test(best) && !EVENING_HINT.test(best);
+};
+
+// Anything that can be visited at night at all: not a museum, not morning-only.
+const eveningOk = (place) => !isMuseum(place) && !morningOnly(place);
 
 module.exports = { generatePlan, BUDGET_TIERS, FALLBACK_CITY, eveningScore };
