@@ -23,4 +23,6 @@ exports.plan = z.object({
   days: z.coerce.number().int().min(1).max(4),
   budget: z.enum(["low", "medium", "high"]).default("medium"),
   interests: z.array(z.string().trim().min(1).max(40)).max(10).default([]),
+  // Optional seed so a plan can be regenerated reproducibly; omit it for a fresh random plan.
+  seed: num.int().min(0).max(2147483647).optional(),
 });

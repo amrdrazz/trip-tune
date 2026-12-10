@@ -162,6 +162,33 @@ describe("plans", () => {
       }
     }
   });
+  test("the same seed gives the same plan, different seeds give different plans", async () => {
+    const gen = (seed) => request(app).post("/api/plans/generate").send({ city: "Luxor", days: 3, budget: "medium", interests: ["History"], seed });
+    const titles = (r) => r.body.plan.itinerary.flatMap((d) => d.slots.map((s) => s.place.title)).join("|");
+    const a = titles(await gen(4242));
+    const b = titles(await gen(4242));
+    expect(a).toBe(b);
+    const seen = new Set();
+    for (let seed = 1; seed <= 8; seed++) seen.add(titles(await gen(seed)));
+    expect(seen.size).toBeGreaterThan(1);
+  });
+  test("no morning-only site or museum in the evening slot", async () => {
+    const Place = require("../src/models/Place");
+    for (const city of ["Cairo", "Luxor", "Aswan", "Alexandria", "Hurghada", "Sharm El Sheikh"]) {
+      for (let seed = 1; seed <= 5; seed++) {
+        const p = (await request(app).post("/api/plans/generate").send({ city, days: 3, seed })).body.plan;
+        for (const d of p.itinerary) {
+          const evening = d.slots.find((s) => s.slot === "evening");
+          if (!evening) continue;
+          const place = await Place.findOne({ title: evening.place.title });
+          const best = String(place.bestTime || "").toLowerCase();
+          const morningOnly = /morning|early|sunrise/.test(best) && !/evening|night|sunset|late afternoon/.test(best);
+          expect(morningOnly).toBe(false);
+          expect(/museum/i.test(place.title) || (place.tags || []).some((t) => /museum/i.test(t))).toBe(false);
+        }
+      }
+    }
+  });
   test("validation", async () => {
     expect((await request(app).post("/api/plans/generate").send({ city: "Luxor", days: 9 })).status).toBe(400);
     expect((await request(app).post("/api/plans/generate").send({ city: "Paris", days: 2 })).status).toBe(400);
