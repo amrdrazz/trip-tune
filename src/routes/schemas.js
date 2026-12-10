@@ -40,6 +40,9 @@ exports.plan = z.object({
 // Admin dashboard: bilingual copy for the records the site shows.
 const arText = (max) => z.string().trim().max(max).optional();
 const imageUrl = z.union([z.string().trim().url().max(500), z.literal("")]).optional();
+// The admin form sends the whole list of photos a record shows in its slider.
+const photoLink = z.string().trim().max(500).refine((v) => v === "" || /^https?:\/\/\S+$/i.test(v), "Image links start with http");
+const imageList = z.array(photoLink).max(10).optional();
 const tagList = z.array(z.string().trim().min(1).max(40)).max(12).optional();
 
 const adminPlaceBase = {
@@ -55,6 +58,7 @@ const adminPlaceBase = {
   tags: tagList,
   tagsAr: tagList,
   image: imageUrl,
+  images: imageList,
 };
 exports.adminPlaceCreate = z.object(adminPlaceBase);
 exports.adminPlaceUpdate = z.object({ ...adminPlaceBase, title: adminPlaceBase.title.optional(), city: adminPlaceBase.city.optional() });
@@ -72,6 +76,7 @@ const adminHotelBase = {
   priceMin: z.coerce.number().min(0).max(100000).optional(),
   priceMax: z.coerce.number().min(0).max(100000).optional(),
   image: imageUrl,
+  images: imageList,
 };
 exports.adminHotelCreate = z.object(adminHotelBase);
 exports.adminHotelUpdate = z.object({ ...adminHotelBase, name: adminHotelBase.name.optional(), city: adminHotelBase.city.optional() });

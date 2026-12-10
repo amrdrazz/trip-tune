@@ -22,20 +22,18 @@ exports.stats = asyncHandler(async (req, res) => {
   res.json({ stats: { users, verifiedUsers, places, hotels, plans, plansThisWeek }, newestUsers });
 });
 
-// The admin form sends one image URL; the records keep a list of them.
-function placeFields(body) {
-  const { image, ...rest } = body;
+// A record keeps a list of photos: the slider in the place modal shows all of them.
+// The form sends either the whole list (images) or the older single field (image).
+function withImages(body) {
+  const { image, images, ...rest } = body;
   const data = { ...rest };
-  if (image !== undefined) data.images = image ? [image] : [];
+  if (images !== undefined) data.images = images.map((u) => u.trim()).filter(Boolean);
+  else if (image !== undefined) data.images = image ? [image] : [];
   return data;
 }
 
-function hotelFields(body) {
-  const { image, ...rest } = body;
-  const data = { ...rest };
-  if (image !== undefined) data.images = image ? [image] : [];
-  return data;
-}
+const placeFields = withImages;
+const hotelFields = withImages;
 
 exports.createPlace = asyncHandler(async (req, res) => {
   const body = req.valid.body;
