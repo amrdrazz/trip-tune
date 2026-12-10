@@ -24,6 +24,8 @@ Auth (الباسورد 8 حروف على الأقل، الكود 6 أرقام و
 - `POST /api/auth/verify` {email, code} يرجع token
 - `POST /api/auth/resend-code` {email}
 - `POST /api/auth/login` {identifier (email أو username), password} يرجع token
+- `POST /api/auth/forgot-password` {email} يبعت رابط استعادة (نفس الرد سواء الحساب موجود أو لا)
+- `POST /api/auth/reset-password` {token, password} يغيّر كلمة المرور ويرجع token
 
 بعد كده ابعت `Authorization: Bearer <token>`
 - `GET /api/users/me`

@@ -10,6 +10,13 @@ const userSchema = new mongoose.Schema(
     personality: { type: String, enum: PERSONALITIES },
     role: { type: String, enum: ["user", "admin"], default: "user" },
     verified: { type: Boolean, default: false },
+    reset: {
+      type: new mongoose.Schema(
+        { tokenHash: String, expiresAt: Date },
+        { _id: false }
+      ),
+      select: false,
+    },
     verification: {
       type: new mongoose.Schema(
         { codeHash: String, expiresAt: Date, attempts: { type: Number, default: 0 } },

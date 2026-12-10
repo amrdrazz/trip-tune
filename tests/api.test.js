@@ -254,3 +254,52 @@ describe("cleanup cron", () => {
     expect(r.body.deleted).toBeGreaterThanOrEqual(1);
   });
 });
+
+describe("password reset", () => {
+  const resetUser = { email: "reset@example.com", username: "resetuser", password: "password123" };
+
+  test("a mail failure is reported, not a crash", async () => {
+    const original = emailService.sendVerificationCode;
+    emailService.sendVerificationCode = async () => ({ sent: false, reason: "send-failed" });
+    const r = await request(app).post("/api/auth/register").send({ email: "mailfail@example.com", username: "mailfail", password: "password123" });
+    expect(r.status).toBe(201);
+    expect(r.body.emailSent).toBe(false);
+    emailService.sendVerificationCode = original;
+  });
+
+  test("forgot sends a link, reset sets the password once", async () => {
+    expect((await request(app).post("/api/auth/register").send(resetUser)).status).toBe(201);
+    expect((await request(app).post("/api/auth/verify").send({ email: resetUser.email, code: lastCode })).status).toBe(200);
+
+    let resetUrl;
+    const original = emailService.sendPasswordReset;
+    emailService.sendPasswordReset = async (to, url) => { resetUrl = url; return { sent: true }; };
+    const asked = await request(app).post("/api/auth/forgot-password").send({ email: resetUser.email });
+    expect(asked.status).toBe(200);
+    expect(asked.body.emailSent).toBe(true);
+    expect(!!resetUrl).toBe(true);
+    const token = resetUrl.split("token=")[1];
+
+    const wrong = await request(app).post("/api/auth/reset-password").send({ token: "f".repeat(64), password: "newpassword1" });
+    expect(wrong.status).toBe(400);
+    const ok = await request(app).post("/api/auth/reset-password").send({ token, password: "newpassword1" });
+    expect(ok.status).toBe(200);
+    expect(!!ok.body.token).toBe(true);
+    expect(JSON.stringify(ok.body)).not.toMatch(/passwordHash|tokenHash|expiresAt/);
+
+    expect((await request(app).post("/api/auth/login").send({ identifier: resetUser.email, password: resetUser.password })).status).toBe(401);
+    expect((await request(app).post("/api/auth/login").send({ identifier: resetUser.email, password: "newpassword1" })).status).toBe(200);
+    expect((await request(app).post("/api/auth/reset-password").send({ token, password: "another123" })).status).toBe(400);
+    emailService.sendPasswordReset = original;
+  });
+
+  test("unknown email gets the same answer and no link", async () => {
+    const r = await request(app).post("/api/auth/forgot-password").send({ email: "nobody@example.com" });
+    expect(r.status).toBe(200);
+    expect(JSON.stringify(r.body)).not.toMatch(/resetUrl|token/i);
+  });
+
+  test("short or missing token is a validation error", async () => {
+    expect((await request(app).post("/api/auth/reset-password").send({ token: "short", password: "password123" })).status).toBe(400);
+  });
+});

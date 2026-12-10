@@ -8,4 +8,7 @@ const verifyToken = (token) => jwt.verify(token, env.jwtSecret);
 const makeCode = () => String(crypto.randomInt(100000, 1000000));
 const hashCode = (code) => crypto.createHmac("sha256", env.jwtSecret || "x").update(String(code)).digest("hex");
 
-module.exports = { signToken, verifyToken, makeCode, hashCode };
+const makeResetToken = () => crypto.randomBytes(32).toString("hex");
+const hashResetToken = (token) => crypto.createHmac("sha256", env.jwtSecret || "x").update(String(token)).digest("hex");
+
+module.exports = { signToken, verifyToken, makeCode, hashCode, makeResetToken, hashResetToken };
