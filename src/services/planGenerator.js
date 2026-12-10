@@ -81,6 +81,33 @@ function nightlyPrice(hotel, budget) {
   return Math.round((hotel.priceMin + hotel.priceMax) / 2);
 }
 
+const hotelSnapshot = (hotel, budget) => hotel && {
+  id: hotel._id, name: hotel.name, about: hotel.about, location: hotel.location, image: hotel.images?.[0] || null,
+  images: (hotel.images || []).slice(0, 4), rating: hotel.rating, priceText: hotel.priceText, nightlyUsed: nightlyPrice(hotel, budget), mapLink: hotel.mapLink,
+};
+
+const COST_NOTE = {
+  withHotel: "Rough estimate only. Hotel uses the listed price range, food/transport and ticket costs are flat guesses per budget level.",
+  withoutHotel: "Rough estimate only. No hotel is listed for this area, so the cost has no accommodation. Food/transport and ticket costs are flat guesses per budget level.",
+};
+
+// One place to price a plan, so a generated plan and an edited one are counted the same way.
+function priceOf({ days, budget, hotel, placesCount }) {
+  const tier = BUDGET_TIERS[budget] || BUDGET_TIERS.medium;
+  const nights = Math.max(0, days - 1);
+  const hotelTotal = nights * nightlyPrice(hotel, budget);
+  const foodTransportTotal = days * tier.foodTransport;
+  const activitiesTotal = placesCount * tier.activity;
+  const total = hotelTotal + foodTransportTotal + activitiesTotal;
+  return {
+    currency: "USD",
+    note: hotel ? COST_NOTE.withHotel : COST_NOTE.withoutHotel,
+    perDay: Math.round(total / Math.max(1, days)),
+    breakdown: { hotel: hotelTotal, foodAndTransport: foodTransportTotal, activities: activitiesTotal },
+    total,
+  };
+}
+
 const brief = (p) => ({ id: p._id, title: p.title, about: p.about, city: p.city, image: p.images?.[0] || null, images: (p.images || []).slice(0, 4), tags: p.tags, rating: p.rating, mapLink: p.mapLink, bestTime: p.bestTime });
 
 /**
@@ -109,12 +136,7 @@ function generatePlan({ city, days, budget, interests = [], personality, seed },
   }
 
   const hotel = pickHotel(hotels, budget);
-  const nights = Math.max(0, days - 1);
   const placesCount = itinerary.reduce((n, d) => n + d.slots.length, 0);
-  const hotelTotal = nights * nightlyPrice(hotel, budget);
-  const foodTransportTotal = days * tier.foodTransport;
-  const activitiesTotal = placesCount * tier.activity;
-  const total = hotelTotal + foodTransportTotal + activitiesTotal;
 
   return {
     title: `${days}-day ${city} plan`,
@@ -122,20 +144,34 @@ function generatePlan({ city, days, budget, interests = [], personality, seed },
     days,
     budget,
     interests,
-    hotel: hotel && {
-      id: hotel._id, name: hotel.name, about: hotel.about, location: hotel.location, image: hotel.images?.[0] || null,
-      images: (hotel.images || []).slice(0, 4), rating: hotel.rating, priceText: hotel.priceText, nightlyUsed: nightlyPrice(hotel, budget), mapLink: hotel.mapLink,
-    },
+    hotel: hotelSnapshot(hotel, budget),
     itinerary,
-    cost: {
-      currency: "USD",
-      note: hotel
-        ? "Rough estimate only. Hotel uses the listed price range, food/transport and ticket costs are flat guesses per budget level."
-        : "Rough estimate only. No hotel is listed for this area, so the cost has no accommodation. Food/transport and ticket costs are flat guesses per budget level.",
-      perDay: Math.round(total / days),
-      breakdown: { hotel: hotelTotal, foodAndTransport: foodTransportTotal, activities: activitiesTotal },
-      total,
-    },
+    cost: priceOf({ days, budget, hotel, placesCount }),
+  };
+}
+
+/**
+ * Build a plan from an itinerary the user edited by hand: the same shape generatePlan returns,
+ * so the page and the saved plan do not care which one produced them.
+ * @param {{city:string, days:number, budget:string, interests?:string[]}} input
+ * @param {{daysPlaces:Array<Array<{slot:string, place:object}>>, hotel?:object|null}} data
+ */
+function buildFromSelection(input, { daysPlaces, hotel = null }) {
+  const itinerary = daysPlaces.map((slots, i) => ({
+    day: i + 1,
+    area: [...new Set(slots.map((s) => areaOf(s.place)))].join(" + "),
+    slots: slots.map((s) => ({ slot: s.slot, place: brief(s.place) })),
+  }));
+  const placesCount = itinerary.reduce((n, d) => n + d.slots.length, 0);
+  return {
+    title: `${input.days}-day ${input.city} plan`,
+    city: input.city,
+    days: input.days,
+    budget: input.budget,
+    interests: input.interests || [],
+    hotel: hotelSnapshot(hotel, input.budget),
+    itinerary,
+    cost: priceOf({ days: input.days, budget: input.budget, hotel, placesCount }),
   };
 }
 
@@ -220,4 +256,4 @@ const morningOnly = (place) => {
 // Anything that can be visited at night at all: not a museum, not morning-only.
 const eveningOk = (place) => !isMuseum(place) && !morningOnly(place);
 
-module.exports = { generatePlan, BUDGET_TIERS, FALLBACK_CITY, eveningScore };
+module.exports = { generatePlan, buildFromSelection, priceOf, BUDGET_TIERS, FALLBACK_CITY, eveningScore };

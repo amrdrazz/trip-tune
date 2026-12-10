@@ -3,7 +3,7 @@ const Hotel = require("../models/Hotel");
 const Plan = require("../models/Plan");
 const AppError = require("../utils/AppError");
 const asyncHandler = require("../utils/asyncHandler");
-const { generatePlan, FALLBACK_CITY } = require("../services/planGenerator");
+const { generatePlan, buildFromSelection, FALLBACK_CITY } = require("../services/planGenerator");
 const { REGIONS } = require("../services/areas");
 
 const exact = (s) => new RegExp(`^${s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
@@ -32,6 +32,22 @@ async function build(input, personality) {
   return generatePlan({ ...input, city, personality }, { places, hotels });
 }
 
+// An itinerary the user edited by hand: load the places and the hotel, then build the same plan shape.
+async function fromSelection(input) {
+  const ids = [...new Set(input.itinerary.flatMap((d) => d.slots.map((s) => s.placeId)))];
+  const found = await Place.find({ _id: { $in: ids } });
+  const byId = new Map(found.map((p) => [String(p._id), p]));
+  const missing = ids.filter((id) => !byId.has(id));
+  if (missing.length) throw new AppError(400, "Some of the selected places were not found");
+  const daysPlaces = input.itinerary.map((d) => d.slots.map((s) => ({ slot: s.slot, place: byId.get(s.placeId) })));
+  let hotel = null;
+  if (input.hotelId) {
+    hotel = await Hotel.findById(input.hotelId);
+    if (!hotel) throw new AppError(400, "Hotel not found");
+  }
+  return buildFromSelection({ ...input, interests: input.interests || [] }, { daysPlaces, hotel });
+}
+
 async function supportedCities() {
   const list = await Hotel.distinct("city");
   const all = await Place.find({});
@@ -47,7 +63,29 @@ exports.generate = asyncHandler(async (req, res) => {
   res.json({ plan: await build(req.valid.body) });
 });
 
+// Rebuild a plan from an edited itinerary without saving it, so the page can show the new cost live.
+exports.preview = asyncHandler(async (req, res) => {
+  if (!req.valid.body.itinerary) throw new AppError(400, "Itinerary is required");
+  res.json({ plan: await fromSelection(req.valid.body) });
+});
+
+// Save an edited plan the user already has.
+exports.update = asyncHandler(async (req, res) => {
+  const plan = await Plan.findOne({ _id: req.params.id, user: req.user._id });
+  if (!plan) throw new AppError(404, "Plan not found");
+  if (!req.valid.body.itinerary) throw new AppError(400, "Itinerary is required");
+  const built = await fromSelection(req.valid.body);
+  plan.set(built);
+  await plan.save();
+  res.json({ plan });
+});
+
 exports.create = asyncHandler(async (req, res) => {
+  if (req.valid.body.itinerary) {
+    const edited = await fromSelection(req.valid.body);
+    const saved = await Plan.create({ ...edited, user: req.user._id });
+    return res.status(201).json({ plan: saved });
+  }
   const plan = await build(req.valid.body, req.user.personality);
   const saved = await Plan.create({ ...plan, user: req.user._id });
   res.status(201).json({ plan: saved });
