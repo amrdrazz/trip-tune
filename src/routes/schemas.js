@@ -13,6 +13,8 @@ exports.register = z.object({
 exports.verify = z.object({ email, code: z.string().trim().regex(/^\d{6}$/, "Code is 6 digits") });
 exports.resend = z.object({ email });
 exports.login = z.object({ identifier: z.string().trim().min(1), password: z.string().min(1) });
+exports.forgot = z.object({ email });
+exports.reset = z.object({ token: z.string().trim().min(32).max(200), password: z.string().min(8).max(100) });
 exports.updateMe = z.object({ username: z.string().trim().min(3).max(30).regex(/^[\w.-]+$/).optional(), personality: z.enum(PERSONALITIES).optional() }).refine((v) => v.username || v.personality, "Nothing to update");
 
 const paging = { page: num.int().min(1).default(1), limit: num.int().min(1).max(100).default(20) };

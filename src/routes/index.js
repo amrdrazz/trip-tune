@@ -18,6 +18,8 @@ r.post("/auth/register", authLimiter, validate(s.register), auth.register);
 r.post("/auth/verify", authLimiter, validate(s.verify), auth.verify);
 r.post("/auth/resend-code", authLimiter, validate(s.resend), auth.resendCode);
 r.post("/auth/login", authLimiter, validate(s.login), auth.login);
+r.post("/auth/forgot-password", authLimiter, validate(s.forgot), auth.forgotPassword);
+r.post("/auth/reset-password", authLimiter, validate(s.reset), auth.resetPassword);
 
 r.get("/users/me", requireAuth, users.me);
 r.patch("/users/me", requireAuth, validate(s.updateMe), users.updateMe);
