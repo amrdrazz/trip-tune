@@ -369,3 +369,46 @@ describe("admin", () => {
     expect((await request(app).delete(`/api/admin/hotels/${id}`).set("Authorization", `Bearer ${adminToken}`)).status).toBe(404);
   });
 });
+
+describe("admin photos", () => {
+  let adminToken;
+  const creds = { email: "photos@example.com", username: "photosadmin", password: "password123" };
+
+  test("a place keeps every photo the form sends", async () => {
+    expect((await request(app).post("/api/auth/register").send(creds)).status).toBe(201);
+    expect((await request(app).post("/api/auth/verify").send({ email: creds.email, code: lastCode })).status).toBe(200);
+    const login = await request(app).post("/api/auth/login").send({ identifier: creds.email, password: creds.password });
+    adminToken = login.body.token;
+    await User.updateOne({ email: creds.email }, { role: "admin" });
+
+    const three = await request(app)
+      .post("/api/admin/places")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ title: "QA Gallery Place", city: "Luxor", images: ["https://example.com/1.jpg", "https://example.com/2.jpg", "https://example.com/3.jpg"] });
+    expect(three.status).toBe(201);
+    expect(three.body.place.images.length).toBe(3);
+    const id = three.body.place._id;
+    expect((await request(app).get(`/api/places/${id}`)).body.place.images.length).toBe(3);
+
+    const two = await request(app).patch(`/api/admin/places/${id}`).set("Authorization", `Bearer ${adminToken}`).send({ images: ["https://example.com/a.jpg", "https://example.com/b.jpg"] });
+    expect(two.body.place.images.length).toBe(2);
+    expect(two.body.place.images[1]).toBe("https://example.com/b.jpg");
+
+    const one = await request(app).patch(`/api/admin/places/${id}`).set("Authorization", `Bearer ${adminToken}`).send({ image: "https://example.com/only.jpg" });
+    expect(one.body.place.images.length).toBe(1);
+    expect(one.body.place.images[0]).toBe("https://example.com/only.jpg");
+
+    const cleared = await request(app).patch(`/api/admin/places/${id}`).set("Authorization", `Bearer ${adminToken}`).send({ images: [] });
+    expect(cleared.body.place.images.length).toBe(0);
+    const blanks = await request(app).patch(`/api/admin/places/${id}`).set("Authorization", `Bearer ${adminToken}`).send({ images: ["https://example.com/x.jpg", ""] });
+    expect(blanks.body.place.images.length).toBe(1);
+    expect((await request(app).delete(`/api/admin/places/${id}`).set("Authorization", `Bearer ${adminToken}`)).status).toBe(200);
+  });
+
+  test("hotels accept a photo list too", async () => {
+    const made = await request(app).post("/api/admin/hotels").set("Authorization", `Bearer ${adminToken}`).send({ name: "QA Gallery Hotel", city: "Cairo", images: ["https://example.com/h1.jpg", "https://example.com/h2.jpg"] });
+    expect(made.status).toBe(201);
+    expect(made.body.hotel.images.length).toBe(2);
+    expect((await request(app).delete(`/api/admin/hotels/${made.body.hotel._id}`).set("Authorization", `Bearer ${adminToken}`)).status).toBe(200);
+  });
+});
